@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimización de Puentes con Algoritmos Genéticos</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Fondo animado con gradiente -->
+    <div class="animated-background"></div>
+
+    <!-- Contenedor principal -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">
+                <span class="icon">🌉</span>
+                Optimización de Puentes
+            </h1>
+            <p class="subtitle">Algoritmos Genéticos para Diseño Estructural</p>
+        </header>
+
+        <!-- Contenido principal -->
+        <main class="main-content">
+            <!-- Panel de visualización -->
+            <section class="visualization-panel glass-panel">
+                <div class="panel-header">
+                    <h2>Visualización del Truss</h2>
+                    <div class="status-indicator" id="statusIndicator">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Desconectado</span>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="trussCanvas"></canvas>
+                </div>
+
+                <!-- Leyenda de colores -->
+                <div class="legend">
+                    <h3>Leyenda de Esfuerzos</h3>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #00ff88;"></div>
+                            <span>Compresión baja</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #00ccff;"></div>
+                            <span>Compresión media</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ffaa00;"></div>
+                            <span>Tensión media</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ff3366;"></div>
+                            <span>Tensión alta</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel lateral -->
+            <aside class="sidebar">
+                <!-- Panel de control -->
+                <section class="control-panel glass-panel">
+                    <h2>Control de Evolución</h2>
+
+                    <div class="button-group">
+                        <button id="startBtn" class="btn btn-primary">
+                            <span class="btn-icon">▶</span>
+                            Iniciar
+                        </button>
+                        <button id="pauseBtn" class="btn btn-secondary" disabled>
+                            <span class="btn-icon">⏸</span>
+                            Pausar
+                        </button>
+                        <button id="resetBtn" class="btn btn-danger">
+                            <span class="btn-icon">↻</span>
+                            Reiniciar
+                        </button>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <!-- Parámetros del GA -->
+                    <h3>Parámetros del Algoritmo</h3>
+
+                    <div class="param-group">
+                        <label for="populationSize">
+                            Tamaño de Población
+                            <span class="param-value" id="populationValue">50</span>
+                        </label>
+                        <input type="range" id="populationSize" min="20" max="200" value="50" step="10">
+                    </div>
+
+                    <div class="param-group">
+                        <label for="numGenerations">
+                            Número de Generaciones
+                            <span class="param-value" id="generationsValue">100</span>
+                        </label>
+                        <input type="range" id="numGenerations" min="50" max="500" value="100" step="10">
+                    </div>
+
+                    <div class="param-group">
+                        <label for="crossoverProb">
+                            Probabilidad de Cruce
+                            <span class="param-value" id="crossoverValue">0.80</span>
+                        </label>
+                        <input type="range" id="crossoverProb" min="0" max="1" value="0.8" step="0.05">
+                    </div>
+
+                    <div class="param-group">
+                        <label for="mutationProb">
+                            Probabilidad de Mutación
+                            <span class="param-value" id="mutationValue">0.15</span>
+                        </label>
+                        <input type="range" id="mutationProb" min="0" max="1" value="0.15" step="0.05">
+                    </div>
+                </section>
+
+                <!-- Panel de estadísticas -->
+                <section class="stats-panel glass-panel">
+                    <h2>Estadísticas</h2>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Generación</span>
+                        <span class="stat-value" id="generationStat">0</span>
+                    </div>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Mejor Fitness</span>
+                        <span class="stat-value" id="bestFitnessStat">-</span>
+                    </div>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Fitness Promedio</span>
+                        <span class="stat-value" id="avgFitnessStat">-</span>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Peso Total</span>
+                        <span class="stat-value" id="weightStat">- kg</span>
+                    </div>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Esfuerzo Máximo</span>
+                        <span class="stat-value" id="stressStat">- MPa</span>
+                    </div>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Deformación Máx.</span>
+                        <span class="stat-value" id="displacementStat">- mm</span>
+                    </div>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Estado</span>
+                        <span class="stat-value status-badge" id="validityStat">-</span>
+                    </div>
+                </section>
+
+                <!-- Gráfico de evolución -->
+                <section class="chart-panel glass-panel">
+                    <h2>Evolución del Fitness</h2>
+                    <canvas id="fitnessChart"></canvas>
+                </section>
+            </aside>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Desarrollado con Algoritmos Genéticos y Análisis Estructural |
+                <a href="https://github.com" target="_blank">Ver Código</a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
